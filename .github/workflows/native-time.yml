@@ -99,6 +99,21 @@ jobs:
       uses: ./.github/actions/cache-android-native-inputs
       with:
         digest: ${{ steps.android_native_inputs.outputs.digest }}
+    - name: Add swap headroom for the Android compile peak
+      if: ${{ matrix.platform == 'android' }}
+      run: 'swapfile=/mnt/android-compile.swap
+
+        [ -w /mnt ] || sudo test -d /mnt || swapfile=/android-compile.swap
+
+        sudo fallocate -l 10G "$swapfile"
+
+        sudo chmod 600 "$swapfile"
+
+        sudo mkswap "$swapfile" >/dev/null
+
+        sudo swapon "$swapfile"
+
+        '
     - name: Compile Android Debug
       if: ${{ matrix.platform == 'android' }}
       working-directory: apps/ui/android
